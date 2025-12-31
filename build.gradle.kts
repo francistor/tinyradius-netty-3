@@ -20,7 +20,7 @@ tasks.compileJava {
 }
 
 group = "com.globalreachtech"
-version = "3.0.1-SNAPSHOT"
+version = "3.0.1-SNAPSHOT-EXTERNAL"
 
 repositories {
     mavenCentral()
@@ -117,7 +117,11 @@ publishing {
     }
     repositories {
         maven {
-            url = layout.buildDirectory.dir("staging-deploy").get().asFile.toURI()
+            url = uri("https://slmaven.indra.es/nexus/repository/NX_IRUK_Release")
+            credentials {
+                username = System.getenv("MYUSERNAME")
+                password = System.getenv("MYPASSWORD")
+            }
         }
     }
 }
