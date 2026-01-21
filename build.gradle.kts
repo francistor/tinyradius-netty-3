@@ -20,7 +20,7 @@ tasks.compileJava {
 }
 
 group = "com.globalreachtech"
-version = "3.0.1-SNAPSHOT-EXTERNAL"
+version = "3.0.1-SNAPSHOT-EXTERNAL-2"
 
 repositories {
     mavenCentral()

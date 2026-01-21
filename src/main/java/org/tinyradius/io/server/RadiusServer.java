@@ -48,15 +48,20 @@ public class RadiusServer implements RadiusLifecycle {
             throw new IllegalArgumentException(String.format("ChannelHandlers size (%s) and SocketAddresses size (%s) don't match",
                     channelHandlers.size(), socketAddresses.size()));
         eventLoopGroup = bootstrap.config().group();
-        isReady = eventLoopGroup.next().newPromise();
-        final PromiseCombiner combiner = new PromiseCombiner(ImmediateEventExecutor.INSTANCE);
+    
+        EventLoop executor = eventLoopGroup.next();
+        isReady = executor.newPromise();
+        final PromiseCombiner combiner = new PromiseCombiner(executor);
 
         channelFutures = IntStream.range(0, channelHandlers.size())
                 .mapToObj(i -> bootstrap.clone().handler(channelHandlers.get(i)).bind(socketAddresses.get(i)))
                 .toList();
 
-        combiner.addAll(channelFutures.toArray(ChannelFuture[]::new));
-        combiner.finish(isReady);
+        executor.submit(() -> {
+            combiner.addAll(channelFutures.toArray(ChannelFuture[]::new));
+            combiner.finish(isReady);
+        });
+
         isReady.addListener(f ->
                 log.info("Server start success: {} for address {}", f.isSuccess(), socketAddresses));
     }
@@ -82,10 +87,13 @@ public class RadiusServer implements RadiusLifecycle {
                 .map(ChannelOutboundInvoker::close)
                 .toList();
 
-        final Promise<Void> isClosed = eventLoopGroup.next().newPromise();
-        final PromiseCombiner combiner = new PromiseCombiner(ImmediateEventExecutor.INSTANCE);
-        combiner.addAll(futures.toArray(ChannelFuture[]::new));
-        combiner.finish(isClosed);
+        EventLoop executor = eventLoopGroup.next();
+        final Promise<Void> isClosed = executor.newPromise();
+        final PromiseCombiner combiner = new PromiseCombiner(executor);
+        executor.submit(() ->{
+            combiner.addAll(futures.toArray(ChannelFuture[]::new));
+            combiner.finish(isClosed);
+        });
 
         return isClosed;
     }

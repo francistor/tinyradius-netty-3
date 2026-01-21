@@ -209,7 +209,7 @@ public class ResourceParser {
         // If the attributeName is not found, log and ignore instead of throwing RuntimeException
         return d -> d.getAttributeTemplate(attributeName)
             .ifPresentOrElse(at -> at.addEnumerationValue(Integer.decode(valStr), enumName), 
-                () -> log.warn(String.format("Unknown attribute type while parsing VALUE: %s, line: %d", attributeName,lineNum)));
+                () -> log.debug(String.format("Unknown attribute type while parsing VALUE: %s, line: %d", attributeName,lineNum)));
     }
 
     /**
